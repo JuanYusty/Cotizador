@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cotización  - Industrias Colres</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        .area-btn {
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+        .area-btn.active {
+            background-color: #0d6efd;
+            color: white;
+        }
+        .campo-dinamico {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .descripcion-area {
+            font-weight: bold;
+            color: #0d6efd;
+            margin: 15px 0;
+        }
+        .tabla-items th {
+            background-color: #f8f9fa;
+            white-space: nowrap;
+        }
+        .resumen-totales {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 15px;
+        }
+        .form-control-sm {
+            min-width: 80px;
+        }
+        .campo-aditamentos {
+            margin-top: 15px;
+        }
+        .datos-cliente {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #bb2d3b;
+            color: white;
+        }
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: none; /* Oculto por defecto */
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            flex-direction: column;
+        }
+    </style>
+</head>
+<body>
+    <!-- Overlay de carga -->
+    <div class="loading-overlay" id="loading-indicator">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-2">Guardando en la nube...</p>
+    </div>
+
+    <div class="container py-4">
+        <form onsubmit="return false;">
+            <!-- Encabezado -->
+            <div class="text-center mb-4">
+                <img src="data:image/png;base64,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" alt="Industrias Colres" style="max-height:100px" class="mb-3">
+                <h2>COTIZACIÓN </h2>
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="input-group mb-3">
+                            <span class="input-group-text">No.</span>
+                            <input type="text" class="form-control" name="numero_cotizacion" readonly style="background-color: #e9ecef;">
+                            <span class="input-group-text">Fecha:</span>
+                            <input type="date" class="form-control" name="fecha_cotizacion" required readonly style="background-color: #e9ecef;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Datos del Cliente -->
+            <div class="datos-cliente">
+                <h4 class="text-center mb-3">DATOS DEL CLIENTE</h4>
+                <div class="row">
+                    <div class="col-md-6 mb-3"><label class="form-label">Nombre/Razón Social</label><input type="text" class="form-control" name="cliente_nombre" required></div>
+                    <div class="col-md-3 mb-3"><label class="form-label">NIT/CC</label><input type="text" class="form-control" name="cliente_nit" required></div>
+                    <div class="col-md-3 mb-3"><label class="form-label">Teléfono</label><input type="tel" class="form-control" name="cliente_telefono" required></div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3"><label class="form-label">Dirección</label><input type="text" class="form-control" name="cliente_direccion" required></div>
+                    <div class="col-md-6 mb-3"><label class="form-label">Ciudad</label><input type="text" class="form-control" name="cliente_ciudad" required></div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3"><label class="form-label">Contacto</label><input type="text" class="form-control" name="cliente_contacto"></div>
+                    <div class="col-md-6 mb-3"><label class="form-label">Email</label><input type="email" class="form-control" name="cliente_email"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Vendedor</label>
+                    <select class="form-select" id="vendedor-selector" required>
+                        <option value="" selected disabled>Seleccione un vendedor...</option>
+                        <option value="walter">Walter Vargas</option>
+                        <option value="gonzalo">Gonzalo Espinosa</option>
+                        <option value="jhonny">Jhonny Casas</option>
+                    </select>
+                </div>
+                <input type="hidden" id="vendedor-nombre">
+                <input type="hidden" id="vendedor-telefono">
+                <input type="hidden" id="vendedor-email">
+            </div>
+
+            <!-- Selección de Área -->
+            <div class="border p-3 mb-4 rounded">
+                <h5 class="text-center mb-3">SELECCIONE EL TIPO DE PRODUCTO/SERVICIO</h5>
+                <div class="row">
+                    <div class="col-md-3 col-6 mb-2"><button type="button" class="btn btn-outline-primary w-100 area-btn" data-area="cartucho">R. Cartucho</button></div>
+                    <div class="col-md-3 col-6 mb-2"><button type="button" class="btn btn-outline-primary w-100 area-btn" data-area="abrazadera">R. Abrazadera</button></div>
+                    <div class="col-md-3 col-6 mb-2"><button type="button" class="btn btn-outline-primary w-100 area-btn" data-area="tubular">R. Tubular</button></div>
+                    <div class="col-md-3 col-6 mb-2"><button type="button" class="btn btn-outline-primary w-100 area-btn" data-area="electronica">Electrónica</button></div>
+                    <div class="col-md-3 col-6 mb-2"><button type="button" class="btn btn-outline-primary w-100 area-btn" data-area="proyectos">Proyectos</button></div>
+                    <div class="col-md-3 col-6 mb-2"><button type="button" class="btn btn-outline-primary w-100 area-btn" data-area="repuestos">Repuestos</button></div>
+                    <div class="col-md-3 col-6 mb-2"><button type="button" class="btn btn-outline-primary w-100 area-btn" data-area="especiales">Especiales</button></div>
+                </div>
+            </div>
+
+            <!-- Campos Dinámicos -->
+            <div id="campos-dinamicos">
+                <!-- Resistencia Cartucho -->
+                <div id="cartucho" class="campo-dinamico border p-3 mb-3 rounded"><h5 class="descripcion-area">RESISTENCIA CARTUCHO</h5><div class="row"><div class="col-md-2 mb-3"><label class="form-label">Diámetro (Ø mm)</label><input type="number" class="form-control" name="cartucho_diametro" min="1" step="0.01" required></div><div class="col-md-2 mb-3"><label class="form-label">Longitud (mm)</label><input type="number" class="form-control" name="cartucho_longitud" min="1" step="0.01" required></div><div class="col-md-2 mb-3"><label class="form-label">Voltios (V)</label><input type="number" class="form-control" name="cartucho_voltios" min="1" step="0.1" required></div><div class="col-md-2 mb-3"><label class="form-label">Wattios (W)</label><input type="number" class="form-control" name="cartucho_wattios" min="1" step="1" required></div><div class="col-md-2 mb-3"><label class="form-label">Long. Cable (mm)</label><input type="number" class="form-control" name="cartucho_cable" min="0" step="1"></div></div><div class="campo-aditamentos"><label class="form-label">Aditamentos</label><input type="text" class="form-control" name="cartucho_aditamentos" placeholder="Especificar aditamentos si aplica"></div></div>
+                <!-- Resistencia Abrazadera -->
+                <div id="abrazadera" class="campo-dinamico border p-3 mb-3 rounded"><h5 class="descripcion-area">RESISTENCIA ABRAZADERA</h5><div class="row"><div class="col-md-2 mb-3"><label class="form-label">Diámetro (Ø mm)</label><input type="number" class="form-control" name="abrazadera_diametro" min="1" step="0.01" required></div><div class="col-md-2 mb-3"><label class="form-label">Longitud (mm)</label><input type="number" class="form-control" name="abrazadera_longitud" min="1" step="0.01" required></div><div class="col-md-2 mb-3"><label class="form-label">Voltios (V)</label><input type="number" class="form-control" name="abrazadera_voltios" min="1" step="0.1" required></div><div class="col-md-2 mb-3"><label class="form-label">Wattios (W)</label><input type="number" class="form-control" name="abrazadera_wattios" min="1" step="1" required></div><div class="col-md-2 mb-3"><label class="form-label">Tipo Terminal</label><select class="form-select" name="abrazadera_terminal"><option value="">Seleccionar</option><option value="Cable">Cable</option><option value="C. Enchufe">C. Enchufe</option><option value="Tornillo">Tornillo</option><option value="Otro">Otro</option></select></div><div class="col-md-2 mb-3"><label class="form-label">Long. Cable (mm)</label><input type="number" class="form-control" name="abrazadera_cable" min="0" step="1"></div></div><div class="campo-aditamentos"><label class="form-label">Aditamentos</label><input type="text" class="form-control" name="abrazadera_aditamentos" placeholder="Especificar aditamentos si aplica"></div></div>
+                <!-- Resistencia Tubular -->
+                <div id="tubular" class="campo-dinamico border p-3 mb-3 rounded"><h5 class="descripcion-area">RESISTENCIA TUBULAR</h5><div class="row"><div class="col-md-2 mb-3"><label class="form-label">Diámetro (Ø mm)</label><input type="number" class="form-control" name="tubular_diametro" min="1" step="0.01" required></div><div class="col-md-2 mb-3"><label class="form-label">Longitud (mm)</label><input type="number" class="form-control" name="tubular_longitud" min="1" step="0.01" required></div><div class="col-md-2 mb-3"><label class="form-label">Voltios (V)</label><input type="number" class="form-control" name="tubular_voltios" min="1" step="0.1" required></div><div class="col-md-2 mb-3"><label class="form-label">Wattios (W)</label><input type="number" class="form-control" name="tubular_wattios" min="1" step="1" required></div><div class="col-md-2 mb-3"><label class="form-label">Tipo Terminal</label><select class="form-select" name="tubular_terminal"><option value="">Seleccionar</option><option value="Cable">Cable</option><option value="Tornillo">Tornillo</option><option value="Otro">Otro</option></select></div><div class="col-md-2 mb-3"><label class="form-label">N° Elementos</label><input type="number" class="form-control" name="tubular_elementos" min="1" step="1" required></div><div class="col-md-2 mb-3"><label class="form-label">Long. Cable (mm)</label><input type="number" class="form-control" name="tubular_cable" min="0" step="1"></div></div><div class="campo-aditamentos"><label class="form-label">Aditamentos</label><input type="text" class="form-control" name="tubular_aditamentos" placeholder="Especificar aditamentos si aplica"></div></div>
+                <!-- Electrónica -->
+                <div id="electronica" class="campo-dinamico border p-3 mb-3 rounded"><h5 class="descripcion-area">ELECTRÓNICA</h5><div class="mb-3"><label class="form-label">Descripción</label><textarea class="form-control" name="electronica_descripcion" rows="3" required></textarea></div><div class="row"><div class="col-md-3 mb-3"><label class="form-label">Diámetro (Ø mm)</label><input type="number" class="form-control" name="electronica_diametro" min="0" step="0.01"></div><div class="col-md-3 mb-3"><label class="form-label">Longitud (mm)</label><input type="number" class="form-control" name="electronica_longitud" min="0" step="0.01"></div><div class="col-md-3 mb-3"><label class="form-label">Long. Cable (mm)</label><input type="number" class="form-control" name="electronica_cable" min="0" step="1"></div></div><div class="campo-aditamentos"><label class="form-label">Aditamentos</label><input type="text" class="form-control" name="electronica_aditamentos" placeholder="Especificar aditamentos si aplica"></div></div>
+                <!-- Proyectos -->
+                <div id="proyectos" class="campo-dinamico border p-3 mb-3 rounded"><h5 class="descripcion-area">PROYECTOS</h5><div class="mb-3"><label class="form-label">Tipo de Proyecto</label><select class="form-select mb-3" name="proyectos_tipo"><option value="">Seleccionar tipo</option><option value="Diseño">Diseño</option><option value="Instalación">Instalación</option><option value="Mantenimiento">Mantenimiento</option><option value="Reparación">Reparación</option><option value="Otro">Otro</option></select><label class="form-label">Descripción Detallada</label><textarea class="form-control" name="proyectos_descripcion" rows="5" required></textarea></div></div>
+                <!-- Repuestos -->
+                <div id="repuestos" class="campo-dinamico border p-3 mb-3 rounded"><h5 class="descripcion-area">REPUESTOS</h5><div class="mb-3"><label class="form-label">Tipo de Repuesto</label><input type="text" class="form-control" name="repuestos_tipo" required></div><div class="mb-3"><label class="form-label">Descripción</label><textarea class="form-control" name="repuestos_descripcion" rows="3"></textarea></div></div>
+                <!-- Especiales -->
+                <div id="especiales" class="campo-dinamico border p-3 mb-3 rounded"><h5 class="descripcion-area">ESPECIALES</h5><div class="mb-3"><label class="form-label">Tipo de Especial</label><input type="text" class="form-control" name="especiales_tipo" required></div><div class="mb-3"><label class="form-label">Descripción</label><textarea class="form-control" name="especiales_descripcion" rows="3"></textarea></div></div>
+            </div>
+
+            <!-- Botón para agregar a la cotización -->
+            <div class="text-end mb-3"><button type="button" class="btn btn-success" id="agregar-item"><i class="bi bi-plus-circle"></i> Agregar a Cotización</button></div>
+
+            <!-- Tabla de Ítems -->
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered tabla-items" id="tabla-cotizacion">
+                    <thead><tr><th width="5%">#</th><th width="40%">Descripción</th><th width="10%">Unidades</th><th width="15%">V. Unitario</th><th width="15%">V. Total</th><th width="15%">Acciones</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Resumen de Totales -->
+            <div class="row resumen-totales">
+                <div class="col-md-6">
+                    <div class="mb-2"><label>Forma de Pago:</label><input type="text" class="form-control" name="forma_pago" value="50% anticipo, 50% al finalizar"></div>
+                    <div class="mb-2"><label>Tiempo de Entrega:</label><input type="text" class="form-control" name="tiempo_entrega" value="15 días hábiles"></div>
+                    <div class="mb-2"><label>Validez:</label><input type="text" class="form-control" name="validez" value="30 días"></div>
+                    <div class="mb-2"><label>Notas:</label><textarea class="form-control" name="notas" rows="2"></textarea></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-end">
+                        <h5>SUBTOTAL: $<span id="subtotal">0</span></h5>
+                        <h5>IVA (19%): $<span id="iva">0</span></h5>
+                        <h4>TOTAL: $<span id="total">0</span></h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones Finales -->
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                <button type="button" class="btn btn-primary me-2" id="guardar-cotizacion"><i class="bi bi-save"></i> Guardar Cotización</button>
+                <button type="button" class="btn btn-danger" id="exportar-pdf"><i class="bi bi-file-earmark-pdf"></i> Exportar a PDF</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Scripts de funcionalidad original -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+    <!-- ======================= INICIO: SCRIPTS DE FIREBASE ======================= -->
+    <!-- Estos scripts permiten la comunicación con la base de datos en la nube -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script>
+      // Tu configuración de Firebase. ¡Esta es la llave a tu base de datos!
+      const firebaseConfig = {
+        apiKey: "AIzaSyABO_owcxjGdDwrv0gPnrpnwUKDy-3QVVs",
+        authDomain: "cotizador-colres.firebaseapp.com",
+        projectId: "cotizador-colres",
+        storageBucket: "cotizador-colres.appspot.com",
+        messagingSenderId: "836472794213",
+        appId: "1:836472794213:web:c94b849f1891d6a9912a8c"
+      };
+
+      // Inicializar Firebase y crear una referencia a la base de datos Firestore
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.firestore();
+    </script>
+    <!-- ======================= FIN: SCRIPTS DE FIREBASE ======================= -->
+
+    <script>
+        // --- CÓDIGO JAVASCRIPT ORIGINAL CON MODIFICACIONES PARA FIREBASE ---
+
+        const datosVendedores = {
+            walter: { nombre: "Walter Vargas", telefono: "316 467 5909", email: "wvargas@colres.com" },
+            gonzalo: { nombre: "Gonzalo Espinosa", telefono: "316 281 2664", email: "gespinosa@colres.com" },
+            jhonny: { nombre: "Jhonny Casas", telefono: "316 693 1638", email: "jcasas@colres.com" }
+        };
+
+        document.getElementById('vendedor-selector').addEventListener('change', function() {
+            const datos = datosVendedores[this.value];
+            if (datos) {
+                document.getElementById('vendedor-nombre').value = datos.nombre;
+                document.getElementById('vendedor-telefono').value = datos.telefono;
+                document.getElementById('vendedor-email').value = datos.email;
+            } else {
+                document.getElementById('vendedor-nombre').value = '';
+                document.getElementById('vendedor-telefono').value = '';
+                document.getElementById('vendedor-email').value = '';
+            }
+        });
+
+        let contadorItems = 0;
+        let itemsCotizacion = [];
+
+        function formatoMoneda(valor) {
+            return parseFloat(valor).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        // --- INICIO: LÓGICA MODIFICADA PARA FIREBASE ---
+
+        // NUEVA FUNCIÓN: Obtiene el número de cotización desde Firestore
+        async function obtenerNuevoNumero() {
+            const numeroInput = document.querySelector('[name="numero_cotizacion"]');
+            numeroInput.value = "Cargando..."; // Muestra un texto mientras se conecta
+            try {
+                const contadorRef = db.collection('contadores').doc('cotizaciones');
+                const contadorDoc = await contadorRef.get();
+
+                if (contadorDoc.exists) {
+                    const ultimoNumero = contadorDoc.data().ultimoNumero;
+                    const nuevoNumero = ultimoNumero + 1;
+                    numeroInput.value = `COT-${nuevoNumero.toString().padStart(4, '0')}`;
+                } else {
+                    console.error("Error: El documento 'contadores/cotizaciones' no existe en Firestore. Creándolo con valor inicial 0.");
+                    // Si no existe, lo creamos para que la app no se bloquee.
+                    await contadorRef.set({ ultimoNumero: 0 });
+                    numeroInput.value = 'COT-0001';
+                }
+            } catch (error) {
+                console.error("Error conectando a Firebase para obtener el número: ", error);
+                alert("No se pudo obtener el número de cotización. Revise la consola (F12) para ver los errores.");
+                numeroInput.value = 'COT-ERROR';
+            }
+        }
+
+        // MODIFICADO: Al cargar la página, obtiene el número desde Firebase
+        document.addEventListener('DOMContentLoaded', async function() {
+            document.querySelector('.area-btn').click();
+            const today = new Date();
+            const fechaFormateada = today.toISOString().split('T')[0];
+            document.querySelector('[name="fecha_cotizacion"]').value = fechaFormateada;
+            await obtenerNuevoNumero(); // Llama a la nueva función asíncrona
+        });
+
+        // MODIFICADO: La función de guardar ahora es asíncrona y usa Firestore
+        document.getElementById('guardar-cotizacion').addEventListener('click', async function() {
+            if (itemsCotizacion.length === 0) {
+                alert('No hay items en la cotización para guardar');
+                return;
+            }
+            // La validación de campos obligatorios se mantiene igual
+            const camposObligatorios = [
+                { campo: '[name="cliente_nombre"]', nombre: 'Nombre del cliente' },
+                { campo: '[name="cliente_nit"]', nombre: 'NIT/CC del cliente' },
+                { campo: '[name="cliente_telefono"]', nombre: 'Teléfono del cliente' },
+                { campo: '[name="cliente_direccion"]', nombre: 'Dirección del cliente' },
+                { campo: '#vendedor-selector', nombre: 'Vendedor' }
+            ];
+            for (let validacion of camposObligatorios) {
+                if (!document.querySelector(validacion.campo).value.trim()) {
+                    alert(`Por favor complete el campo: ${validacion.nombre}`);
+                    document.querySelector(validacion.campo).focus();
+                    return;
+                }
+            }
+
+            document.getElementById('loading-indicator').style.display = 'flex'; // Mostrar indicador
+
+            const numeroCotizacionActual = document.querySelector('[name="numero_cotizacion"]').value;
+            const cotizacion = {
+                numero: numeroCotizacionActual,
+                fecha_cotizacion: document.querySelector('[name="fecha_cotizacion"]').value,
+                cliente_nombre: document.querySelector('[name="cliente_nombre"]').value,
+                cliente_nit: document.querySelector('[name="cliente_nit"]').value,
+                cliente_telefono: document.querySelector('[name="cliente_telefono"]').value,
+                cliente_direccion: document.querySelector('[name="cliente_direccion"]').value,
+                cliente_ciudad: document.querySelector('[name="cliente_ciudad"]').value,
+                cliente_contacto: document.querySelector('[name="cliente_contacto"]').value,
+                cliente_email: document.querySelector('[name="cliente_email"]').value,
+                vendedor_nombre: document.getElementById('vendedor-nombre').value,
+                vendedor_telefono: document.getElementById('vendedor-telefono').value,
+                vendedor_email: document.getElementById('vendedor-email').value,
+                items: itemsCotizacion,
+                subtotal: document.getElementById('subtotal').textContent,
+                iva: document.getElementById('iva').textContent,
+                total: document.getElementById('total').textContent,
+                forma_pago: document.querySelector('[name="forma_pago"]').value,
+                tiempo_entrega: document.querySelector('[name="tiempo_entrega"]').value,
+                validez: document.querySelector('[name="validez"]').value,
+                notas: document.querySelector('[name="notas"]').value,
+                fecha_creacion: firebase.firestore.FieldValue.serverTimestamp() // Sello de tiempo del servidor
+            };
+
+            try {
+                // Guardar la cotización en la colección 'cotizaciones'
+                await db.collection('cotizaciones').doc(numeroCotizacionActual).set(cotizacion);
+
+                // Actualizar el contador de forma segura (atómica)
+                const contadorRef = db.collection('contadores').doc('cotizaciones');
+                await contadorRef.update({ ultimoNumero: firebase.firestore.FieldValue.increment(1) });
+
+                alert(`¡Cotización ${numeroCotizacionActual} guardada exitosamente en la nube!`);
+                limpiarFormulario();
+
+            } catch (error) {
+                console.error("Error al guardar la cotización en Firebase: ", error);
+                alert("Hubo un error al guardar. Revisa la consola (F12) para más detalles.");
+            } finally {
+                document.getElementById('loading-indicator').style.display = 'none'; // Ocultar indicador
+            }
+        });
+
+        // MODIFICADO: La función de limpiar ahora obtiene el nuevo número de Firebase
+        function limpiarFormulario() {
+            document.querySelector('form').reset();
+            itemsCotizacion = [];
+            contadorItems = 0;
+            actualizarTabla();
+            calcularTotales();
+            document.querySelectorAll('.area-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.campo-dinamico').forEach(div => div.style.display = 'none');
+            const today = new Date();
+            document.querySelector('[name="fecha_cotizacion"]').value = today.toISOString().split('T')[0];
+            document.querySelector('.area-btn').click();
+            obtenerNuevoNumero(); // Obtiene el siguiente número para la nueva cotización
+        }
+
+        // --- FIN: LÓGICA MODIFICADA PARA FIREBASE ---
+
+
+        // --- El resto del código original se mantiene intacto ---
+
+        document.querySelectorAll('.area-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.area-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.campo-dinamico').forEach(div => div.style.display = 'none');
+                const area = this.getAttribute('data-area');
+                const campoDinamico = document.getElementById(area);
+                if (campoDinamico) {
+                    campoDinamico.style.display = 'block';
+                }
+            });
+        });
+
+        document.getElementById('agregar-item').addEventListener('click', function() {
+            const areaActiva = document.querySelector('.area-btn.active');
+            if (!areaActiva) {
+                alert('Por favor seleccione un tipo de producto/servicio primero');
+                return;
+            }
+            const area = areaActiva.getAttribute('data-area');
+            const descripcion = generarDescripcion(area);
+            if (!descripcion) {
+                alert('Por favor complete todos los campos requeridos');
+                return;
+            }
+            contadorItems++;
+            const nuevoItem = { id: contadorItems, descripcion: descripcion, unidades: 1, valorUnitario: 0, valorTotal: 0 };
+            itemsCotizacion.push(nuevoItem);
+            actualizarTabla();
+            calcularTotales();
+        });
+
+        function generarDescripcion(area) {
+            let descripcion = '';
+            switch(area) {
+                case 'cartucho':
+                    const cDia = document.querySelector('[name="cartucho_diametro"]').value, cLon = document.querySelector('[name="cartucho_longitud"]').value, cVol = document.querySelector('[name="cartucho_voltios"]').value, cWat = document.querySelector('[name="cartucho_wattios"]').value;
+                    if (!cDia || !cLon || !cVol || !cWat) return null;
+                    descripcion = `R. CARTUCHO: Ø${cDia}mm | ${cLon}mm | ${cVol}V | ${cWat}W`;
+                    if (document.querySelector('[name="cartucho_cable"]').value) descripcion += ` | Cable:${document.querySelector('[name="cartucho_cable"]').value}mm`;
+                    if (document.querySelector('[name="cartucho_aditamentos"]').value) descripcion += ` | Adit: ${document.querySelector('[name="cartucho_aditamentos"]').value}`;
+                    break;
+                case 'abrazadera':
+                     const aDia = document.querySelector('[name="abrazadera_diametro"]').value, aLon = document.querySelector('[name="abrazadera_longitud"]').value, aVol = document.querySelector('[name="abrazadera_voltios"]').value, aWat = document.querySelector('[name="abrazadera_wattios"]').value;
+                    if (!aDia || !aLon || !aVol || !aWat) return null;
+                    descripcion = `R. ABRAZADERA: Ø${aDia}mm | ${aLon}mm | ${aVol}V | ${aWat}W`;
+                    if (document.querySelector('[name="abrazadera_terminal"]').value) descripcion += ` | Term: ${document.querySelector('[name="abrazadera_terminal"]').value}`;
+                    if (document.querySelector('[name="abrazadera_aditamentos"]').value) descripcion += ` | Adit: ${document.querySelector('[name="abrazadera_aditamentos"]').value}`;
+                    break;
+                case 'tubular':
+                    const tDia = document.querySelector('[name="tubular_diametro"]').value, tLon = document.querySelector('[name="tubular_longitud"]').value, tVol = document.querySelector('[name="tubular_voltios"]').value, tWat = document.querySelector('[name="tubular_wattios"]').value, tEle = document.querySelector('[name="tubular_elementos"]').value;
+                    if (!tDia || !tLon || !tVol || !tWat || !tEle) return null;
+                    descripcion = `R. TUBULAR: Ø${tDia}mm | ${tLon}mm | ${tVol}V | ${tWat}W | ${tEle} elem.`;
+                    if (document.querySelector('[name="tubular_terminal"]').value) descripcion += ` | Term: ${document.querySelector('[name="tubular_terminal"]').value}`;
+                    if (document.querySelector('[name="tubular_aditamentos"]').value) descripcion += ` | Adit: ${document.querySelector('[name="tubular_aditamentos"]').value}`;
+                    break;
+                case 'electronica':
+                    const eDesc = document.querySelector('[name="electronica_descripcion"]').value.trim();
+                    if (!eDesc) return null;
+                    descripcion = `ELECTRÓNICA: ${eDesc}`;
+                    break;
+                case 'proyectos':
+                    const pDesc = document.querySelector('[name="proyectos_descripcion"]').value.trim();
+                    if (!pDesc) return null;
+                    descripcion = `PROYECTO: ${pDesc}`;
+                    break;
+                case 'repuestos':
+                    const rTipo = document.querySelector('[name="repuestos_tipo"]').value.trim();
+                    if (!rTipo) return null;
+                    descripcion = `REPUESTO: ${rTipo}`;
+                    if(document.querySelector('[name="repuestos_descripcion"]').value) descripcion += ` - ${document.querySelector('[name="repuestos_descripcion"]').value}`;
+                    break;
+                case 'especiales':
+                    const espTipo = document.querySelector('[name="especiales_tipo"]').value.trim();
+                    if (!espTipo) return null;
+                    descripcion = `ESPECIAL: ${espTipo}`;
+                     if(document.querySelector('[name="especiales_descripcion"]').value) descripcion += ` - ${document.querySelector('[name="especiales_descripcion"]').value}`;
+                    break;
+            }
+            return descripcion;
+        }
+
+        function actualizarTabla() {
+            const tbody = document.querySelector('#tabla-cotizacion tbody');
+            tbody.innerHTML = '';
+            itemsCotizacion.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.id}</td>
+                    <td>${item.descripcion}</td>
+                    <td><input type="number" class="form-control form-control-sm unidades" value="${item.unidades}" min="1" data-id="${item.id}"></td>
+                    <td><input type="number" class="form-control form-control-sm valor-unitario" value="${item.valorUnitario.toFixed(2)}" min="0" step="0.01" data-id="${item.id}"></td>
+                    <td class="valor-total">$${formatoMoneda(item.valorTotal)}</td>
+                    <td><button type="button" class="btn btn-sm btn-danger eliminar-item" data-id="${item.id}"><i class="bi bi-trash"></i></button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            asignarEventosTabla();
+        }
+
+        function asignarEventosTabla() {
+            document.querySelectorAll('.unidades, .valor-unitario').forEach(input => {
+                input.addEventListener('input', function() {
+                    const id = parseInt(this.dataset.id);
+                    const item = itemsCotizacion.find(i => i.id === id);
+                    if (item) {
+                        const fila = this.closest('tr');
+                        item.unidades = parseInt(fila.querySelector('.unidades').value) || 1;
+                        item.valorUnitario = parseFloat(fila.querySelector('.valor-unitario').value) || 0;
+                        item.valorTotal = item.unidades * item.valorUnitario;
+                        fila.querySelector('.valor-total').textContent = `$${formatoMoneda(item.valorTotal)}`;
+                        calcularTotales();
+                    }
+                });
+            });
+            document.querySelectorAll('.eliminar-item').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    itemsCotizacion = itemsCotizacion.filter(i => i.id !== parseInt(this.dataset.id));
+                    actualizarTabla();
+                    calcularTotales();
+                });
+            });
+        }
+
+        function calcularTotales() {
+            let subtotal = itemsCotizacion.reduce((sum, item) => sum + item.valorTotal, 0);
+            const iva = subtotal * 0.19;
+            const total = subtotal + iva;
+            document.getElementById('subtotal').textContent = formatoMoneda(subtotal).split(',')[0];
+            document.getElementById('iva').textContent = formatoMoneda(iva).split(',')[0];
+            document.getElementById('total').textContent = formatoMoneda(total).split(',')[0];
+        }
+
+        // La función de generar PDF se mantiene exactamente como estaba en tu archivo original
+        document.getElementById('exportar-pdf').addEventListener('click', function() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            let yPos;
+            const logo = new Image();
+            logo.src = 'data:image/png;base64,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';
+            doc.addImage(logo, 'PNG', 130, 10, 65, 22);
+            yPos = 38;
+            doc.setFontSize(9);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont("helvetica", "bold");
+            doc.text("INDUSTRIAS COLRES", 200, yPos, { align: 'right' });
+            doc.setFont("helvetica", "normal");
+            yPos += 4;
+            doc.text("NIT: 900229663", 200, yPos, { align: 'right' });
+            yPos += 4;
+            doc.text("Calle 22A # 8-47", 200, yPos, { align: 'right' });
+            yPos += 4;
+            doc.text("Tels: (602) 889 9780 / 315 374 8687", 200, yPos, { align: 'right' });
+            yPos += 4;
+            doc.text("https://colres.com/", 200, yPos, { align: 'right' });
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont("helvetica", "bold");
+            doc.text("COTIZACIÓN No:", 15, 20);
+            doc.text("FECHA:", 15, 27);
+            doc.setFont("helvetica", "normal");
+            doc.text(`${document.querySelector('[name="numero_cotizacion"]').value}`, 55, 20);
+            doc.text(`${document.querySelector('[name="fecha_cotizacion"]').value}`, 55, 27);
+            yPos += 15;
+            doc.setFontSize(18);
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(13, 110, 253);
+            doc.text("COTIZACIÓN", 105, yPos, { align: 'center' });
+            yPos += 12;
+            doc.setDrawColor(180, 180, 180);
+            doc.rect(14, yPos, 182, 28);
+            doc.setFontSize(11);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont("helvetica", "bold");
+            doc.text("CLIENTE:", 20, yPos + 6);
+            doc.text("NIT/CC:", 20, yPos + 13);
+            doc.text("DIRECCIÓN:", 20, yPos + 20);
+            doc.text("CONTACTO:", 110, yPos + 6);
+            doc.text("TELÉFONO:", 110, yPos + 13);
+            doc.text("EMAIL:", 110, yPos + 20);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(10);
+            doc.text(document.querySelector('[name="cliente_nombre"]').value, 40, yPos + 6);
+            doc.text(document.querySelector('[name="cliente_nit"]').value, 40, yPos + 13);
+            doc.text(document.querySelector('[name="cliente_direccion"]').value, 45, yPos + 20);
+            doc.text(document.querySelector('[name="cliente_contacto"]').value || 'N/A', 135, yPos + 6);
+            doc.text(document.querySelector('[name="cliente_telefono"]').value, 135, yPos + 13);
+            doc.text(document.querySelector('[name="cliente_email"]').value || 'N/A', 135, yPos + 20);
+            const tablaY = yPos + 35;
+            const headers = [["#", "Descripción", "Unid.", "V. Unitario", "V. Total"]];
+            const data = itemsCotizacion.map(item => [item.id, item.descripcion, item.unidades, `$${item.valorUnitario.toFixed(2)}`, `$${item.valorTotal.toFixed(2)}`]);
+            doc.autoTable({ startY: 125, head: headers, body: data, headStyles: { fillColor: [13, 110, 253], textColor: 255 }, styles: { fontSize: 9 } });
+            const finalY = doc.lastAutoTable.finalY + 15;
+            doc.setFontSize(12);
+            const subtotalNum = itemsCotizacion.reduce((sum, item) => sum + item.valorTotal, 0);
+            const ivaNum = subtotalNum * 0.19;
+            const totalNum = subtotalNum + ivaNum;
+            doc.setFontSize(10);
+            doc.text(`SUBTOTAL: $${formatoMoneda(subtotalNum).split(',')[0]}`, 200, finalY, { align: 'right' });
+            doc.text(`IVA (19%): $${formatoMoneda(ivaNum).split(',')[0]}`, 200, finalY + 5, { align: 'right' });
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(13, 110, 253);
+            doc.text(`TOTAL: $${formatoMoneda(totalNum).split(',')[0]}`, 200, finalY + 12, { align: 'right' });
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(12);
+            doc.text("CONDICIONES", 15, finalY + 20);
+            doc.setFontSize(10);
+            doc.text(`Forma de Pago: ${document.querySelector('[name="forma_pago"]').value}`, 15, finalY + 25);
+            doc.text(`Tiempo de Entrega: ${document.querySelector('[name="tiempo_entrega"]').value}`, 15, finalY + 30);
+            doc.text(`Validez: ${document.querySelector('[name="validez"]').value}`, 15, finalY + 35);
+            const notas = document.querySelector('[name="notas"]').value;
+            if (notas) {
+                doc.text(`Notas: ${notas}`, 15, finalY + 40);
+            }
+            const vendedorNombre = document.getElementById('vendedor-nombre').value;
+            const vendedorTelefono = document.getElementById('vendedor-telefono').value;
+            const vendedorEmail = document.getElementById('vendedor-email').value;
+            if (vendedorNombre) {
+                let vendedorY = finalY + 45;
+                if (vendedorY > 280) {
+                    doc.addPage();
+                    vendedorY = 20;
+                }
+                doc.setFontSize(10);
+                doc.setTextColor(0, 0, 0);
+                doc.text("Atendido por:", 15, vendedorY);
+                doc.setFont("helvetica", "bold");
+                doc.text(vendedorNombre, 15, vendedorY + 5);
+                doc.setFont("helvetica", "normal");
+                doc.text(`Tel: ${vendedorTelefono}`, 15, vendedorY + 10);
+                doc.text(`Email: ${vendedorEmail}`, 15, vendedorY + 15);
+            }
+            const numeroCotizacion = document.querySelector('[name="numero_cotizacion"]').value || 'cotizacion';
+            doc.save(`Cotizacion_${numeroCotizacion}.pdf`);
+        });
+    </script>
+</body>
+</html>
+
+
