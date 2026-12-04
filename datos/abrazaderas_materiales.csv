@@ -1,0 +1,28 @@
+codigo,descripcion,unidad_consumo,precio_ref_cop,fuente_precio,uso_en_abrazadera
+930,MICA 0.3MM,cm2,11000,MATERIALES_CON_MAYOR_ROTACION (unidad del precio por confirmar),mica tapa / bobina / puente
+912,LAMINA INOX BRILLANTE PLAST 430 C-26 1.22,cm2,,,acero caja / acero tapa
+1850,LAMINA INOX BRILLANTE PLAST 430 C-24 1.22,cm2,,,acero caja / acero tapa (calibre alterno)
+981,PLATINA HIERRO 1/2 X 1/8 ABRAZADERAS,cm,,,cierre: 2 x H
+1193,TORNILLO ALLEN HIERRO 3/16 X 1,und,,,cierre
+1358,TUERCA GALVANIZADA 3/16,und,,,cierre
+1272,TORNILLO C.P INOXIDABLE 3/16 X 3/4,und,,,terminal tornillo
+1271,TORNILLO C.P INOXIDABLE 3/16 X 1,und,,,terminal tornillo
+1379,TUERCA INOXIDABLE 3/16,und,,,terminal tornillo
+380,ARANDELA 3/16,und,,,terminal tornillo
+413,BORNE PLANCHA BRONCE,und,,,terminal caja/enchufe
+817,CONECTOR M2 TIPO PLANCHA (CAJA ENCHUFE),und,,,terminal caja/enchufe
+482,CABLE F.V FIBRA #16,cm,2268,MATERIALES_CON_MAYOR_ROTACION (COP/m),terminal cable
+483,CABLE F.V FIBRA #18,cm,1092,MATERIALES_CON_MAYOR_ROTACION (COP/m),terminal cable
+498,CABLE SILICONADO #16,cm,2268,MATERIALES_CON_MAYOR_ROTACION (COP/m),terminal cable
+499,CABLE SILICONADO #18,cm,1260,MATERIALES_CON_MAYOR_ROTACION (COP/m),terminal cable
+874,ESPAGUETTY 2.5MM,cm,2300,MATERIALES_CON_MAYOR_ROTACION (COP/m; codigo en hoja dice 875),aislamiento salida
+875,ESPAGUETTY 3.0MM,cm,2700,MATERIALES_CON_MAYOR_ROTACION (COP/m),aislamiento salida
+877,ESPAGUETTY 5.0MM,cm,,,aislamiento salida
+878,ESPAGUETTY 6.0MM,cm,4300,MATERIALES_CON_MAYOR_ROTACION (COP/m),aislamiento cable
+879,ESPAGUETTY 8.0MM,cm,,,aislamiento cable
+2553,CINTA 2.2 OHMIOS 3 X 0.2MM (cinta puente),cm,,,puente / salida fria
+576,CINTA 1.4 OHMIOS 5 X 0.2MM,cm,,,puente / salida fria
+3022,CINTA 1.6 OHMIOS 3 X 0.3MM,cm,,,puente / salida fria
+664,CINTA 2.273 OHMIOS (cinta std),cm,,,cinta estandar
+1143,TERMOENCOGIBLE 10MM,cm,,,
+851,CORAZA METALICA FLEXIBLE GALV 5/16,cm,,,proteccion cable
